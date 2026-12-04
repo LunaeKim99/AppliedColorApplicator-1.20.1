@@ -32,6 +32,25 @@ dedicated server. No UELM-only API is used, so the jar stays compatible with 15.
 is compiled against (2001.1.8) for the right-click handler integration but is
 not a hard dependency at runtime.
 
+## FTB Ultimine integration
+
+When Ultimine is installed, right-clicking with a Color Applicator recolours every
+block in Ultimine's selection. The selected face is reused for each block, so the
+applicator still colours the side the player clicked.
+
+Shapeless mode needed special handling: Ultimine's `merge_tags_shapeless` defaults
+only cover stone/ore tags, and AE2 cable bus blocks match none of them, so Ultimine
+returns an empty (or single-block) selection. For that case the mod walks the
+connected cable bus network itself, starting at the clicked block and following the
+six axis directions through adjacent `CableBusBlock` positions only. The walk is
+bounded by Ultimine's `maxBlocks` setting, so shapeless cable colouring covers up to
+that many connected cable buses. It never crosses into a non-cable block, and every
+target is still applied through AE2's normal `useOn` path (power, dye, creative and
+transparent-colour behaviour are unchanged).
+
+Tunnel and shaped modes already return the right positions (`merge_tags_shaped`
+defaults to `["*"]`), so those modes keep using Ultimine's selection unchanged.
+
 ## Project layout
 
 ```
@@ -76,8 +95,11 @@ The resulting jar is written to `build/libs/appliedcolorapplicators-<version>.ja
   GuideME 20.1.7): mod loads, both common Mixins apply, `Done (6.377s)`, no
   `dev.bluesheep.*` errors. Compiles against the Expandium Maven artifact;
   runtime was tested with the published UELM release jar.
-- FTB Ultimine is compile-only; it is not present in the test server and the
-  optional integration stays dormant.
+- FTB Ultimine is compile-only; it is not present in the test server, so the
+  optional handler is never registered there. The shapeless cable-bus walk is
+  covered by a static bytecode check (six-direction neighbours, `CableBusBlock`
+  filter, `maxBlocks` cap, `visited` set); in-game verification is done by the
+  user with Ultimine installed.
 - Dev `runServer` with a production AE2 jar can fail inside AE2's own Mixin
   refmap (SRG vs dev mappings). That is an AE2 dev-runtime issue, not this mod;
   use a production server test for end-to-end validation.
