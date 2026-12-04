@@ -2,6 +2,7 @@ package dev.bluesheep.appliedcolorapplicators.item
 
 import appeng.api.config.Actionable
 import appeng.api.stacks.AEItemKey
+import appeng.api.storage.StorageCells
 import appeng.api.util.AEColor
 import appeng.core.localization.Tooltips
 import appeng.items.tools.powered.ColorApplicatorItem
@@ -82,5 +83,57 @@ open class InfinityColorApplicatorItem(props: Properties) : ColorApplicatorItem(
 
     private companion object {
         private const val TAG_COLOR = "color"
+    }
+
+    /**
+     * The scroll cycle gains one extra entry after the last dye: Fluix / transparent. AE2's
+     * [ColorApplicatorItem.cycleColors] can only walk what the cell advertises, and the snowball that
+     * represents transparent is deliberately not advertised (tooltip, network view), so the cycle is
+     * rebuilt here from the visible dyes plus that one hidden sentinel. Everything else - the cell's
+     * partition/inverter filter, the NBT format and the default dye - stays as AE2 defines it.
+     */
+    override fun cycleColors(applicator: ItemStack, paintBall: ItemStack, direction: Int) {
+        val inventory = StorageCells.getCellInventory(applicator, null)
+        if (inventory !is InfinityDyesInventory) {
+            super.cycleColors(applicator, paintBall, direction)
+            return
+        }
+
+        val available = inventory.availableStacks
+        val dyes = InfinityDyesInventory.DYES.filter { available.get(it) > 0L }
+        val includesTransparent = inventory.isExtractable(InfinityDyesInventory.SNOWBALL)
+        val cycleSize = dyes.size + if (includesTransparent) 1 else 0
+        if (cycleSize == 0) {
+            super.cycleColors(applicator, paintBall, direction)
+            return
+        }
+
+        val current = if (paintBall.isEmpty) getColor(applicator) else paintBall
+        if (current.isEmpty) {
+            super.cycleColors(applicator, paintBall, direction)
+            return
+        }
+
+        val currentIndex = if (current.item === Items.SNOWBALL) {
+            dyes.size
+        } else {
+            val dyeIndex = dyes.indexOfFirst { it.item === current.item }
+            if (dyeIndex < 0) {
+                super.cycleColors(applicator, paintBall, direction)
+                return
+            }
+            dyeIndex
+        }
+
+        val nextIndex = Math.floorMod(currentIndex + direction, cycleSize)
+        val selected = if (nextIndex < dyes.size) {
+            dyes[nextIndex].toStack()
+        } else {
+            ItemStack(Items.SNOWBALL)
+        }
+
+        val colorTag = CompoundTag()
+        selected.save(colorTag)
+        applicator.orCreateTag.put(TAG_COLOR, colorTag)
     }
 }

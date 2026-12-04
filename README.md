@@ -7,11 +7,35 @@ The upstream mod targets Minecraft 1.21.1 on NeoForge. This repository is the
 standalone Forge 1.20.1 backport; the development/porting notes live outside the
 repository.
 
-## Features (unchanged)
+Current release: **1.2.0+1.20.1** (`appliedcolorapplicators-1.2.0+1.20.1.jar`).
+
+## Features
 
 - **Infinity Color Applicator** — a Color Applicator that does not consume dye.
 - **Creative Color Applicator** — an applicator that consumes neither dye nor power.
 - **Infinity Dyes Cell** — a storage cell that yields dye indefinitely.
+- **Fluix / transparent scroll step** — one step past the last dye selects AE2's
+  transparent colour. It is not a dye, so it never appears in the cell, tooltip or
+  network contents.
+- **FTB Ultimine integration** — right-clicking recolours Ultimine's whole selection;
+  shapeless mode walks the connected AE2 cable bus network up to Ultimine's `maxBlocks`.
+
+## Fluix (transparent) on the scroll wheel
+
+AE2's `ColorApplicatorItem` only cycles through colours that are physically present in
+the applicator's cell, and it represents transparent with a snowball. The infinity
+applicators always have every dye, so `InfinityColorApplicatorItem.cycleColors` rebuilds
+that cycle from the dyes the cell actually exposes (partition/inverter filters still
+apply) and appends a single hidden entry: Fluix / transparent. Scroll one step past the
+last dye to reach it; scrolling further wraps back to the first dye.
+
+The snowball behind that entry is hidden on purpose. It stays out of the cell's
+`getAvailableStacks`, so it never appears in the Infinity Dyes Cell tooltip, the
+applicator tooltip or the ME network view, and it cannot be inserted. It is only
+*extractable*, which is what tells the scroll cycle whether the applicator's config
+still permits transparent mode; a transparent use itself is charged for AE, never a dye.
+A fresh applicator with no stored colour still defaults to the first dye (AE2's
+`getColor` behaviour), never to Fluix.
 
 ## Requirements
 

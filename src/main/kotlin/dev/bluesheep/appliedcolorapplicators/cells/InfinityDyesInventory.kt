@@ -100,6 +100,11 @@ class InfinityDyesInventory(val stack: ItemStack) : StorageCell {
         }
     }
 
+    /** Whether the applicator may pull [key] out: the dyes plus the hidden snowball, after config filtering. */
+    fun isExtractable(key: AEKey): Boolean {
+        return extractableKeys.contains(key)
+    }
+
     override fun isPreferredStorageFor(what: AEKey?, source: IActionSource?): Boolean {
         return displayKeys.contains(what)
     }
