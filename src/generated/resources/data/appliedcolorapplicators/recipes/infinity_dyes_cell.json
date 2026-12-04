@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:dyes/blue"
+    },
+    "G": {
+      "tag": "forge:dyes/green"
+    },
+    "N": {
+      "tag": "forge:ingots/netherite"
+    },
+    "Q": {
+      "item": "ae2:quartz_vibrant_glass"
+    },
+    "R": {
+      "tag": "forge:dyes/red"
+    },
+    "S": {
+      "item": "ae2:mysterious_cube"
+    }
+  },
+  "pattern": [
+    "QGQ",
+    "RSB",
+    "NNN"
+  ],
+  "result": {
+    "count": 1,
+    "item": "appliedcolorapplicators:infinity_dyes_cell"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "itemGroup.appliedcolorapplicators": "Applied Color Applicators",
+  "item.appliedcolorapplicators.infinity_dyes_cell": "無限染料セル",
+  "item.appliedcolorapplicators.infinity_color_applicator": "無限染料塗布機",
+  "item.appliedcolorapplicators.creative_color_applicator": "クリエイティブ染料塗布機",
+
+  "appliedcolorapplicators.configuration.title": "Applied Color Applicatorの設定",
+  "appliedcolorapplicators.configuration.battery": "蓄電容量",
+  "appliedcolorapplicators.configuration.infinityColorApplicator": "無限染料塗布機"
+}

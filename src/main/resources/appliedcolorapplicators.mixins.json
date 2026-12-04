@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.bluesheep.appliedcolorapplicators.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "AEBasePoweredItemAccessor",
+    "ColorApplicatorItemAccessor"
+  ],
+  "client": [
+    "ColorApplicatorPickColorHookMixin",
+    "InitItemColorsAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

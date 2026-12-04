@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": {
+    "item": "appliedcolorapplicators:infinity_dyes_cell"
+  },
+  "base": {
+    "item": "ae2:color_applicator"
+  },
+  "result": {
+    "count": 1,
+    "item": "appliedcolorapplicators:infinity_color_applicator"
+  },
+  "template": {
+    "item": "ae2:singularity"
+  }
+}

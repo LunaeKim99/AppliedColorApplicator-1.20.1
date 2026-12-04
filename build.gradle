@@ -1,0 +1,263 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    id 'org.jetbrains.kotlin.jvm' version '2.2.21'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = project.mod_id
+}
+
+// ---------------------------------------------------------------------------
+// Toolchains
+// ---------------------------------------------------------------------------
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// ---------------------------------------------------------------------------
+// Minecraft / Forge
+// ---------------------------------------------------------------------------
+minecraft {
+    mappings channel: project.mapping_channel, version: project.mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${project.mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', project.mod_id
+            args '--nogui'
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', project.mod_id,
+                 '--all',
+                 '--output', file('src/generated/resources/').absolutePath,
+                 '--existing', file('src/main/resources/').absolutePath
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Sources
+// ---------------------------------------------------------------------------
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+
+    exclude '**/*.ase'
+    exclude '**/*.aseprite'
+    exclude '**/*.bbmodel'
+    exclude '**/.cache/**'
+}
+
+// Kotlin and Java outputs stay in their own directories (Gradle's standard layout).
+// ForgeGradle 6 passes every output directory of a mod's source set to FML through the
+// MOD_CLASSES run environment (RunConfigGenerator#mapModClassesToGradle), so mod discovery
+// and annotation scanning see all of them. Collapsing them into one directory instead makes
+// processResources and compileJava fight over the same folder and deletes the compiled
+// Kotlin classes on a clean build.
+
+// ---------------------------------------------------------------------------
+// Repositories
+// ---------------------------------------------------------------------------
+repositories {
+    mavenCentral()
+
+    maven {
+        name = 'KotlinForForge'
+        url = 'https://thedarkcolour.github.io/KotlinForForge/'
+        content {
+            includeGroup 'thedarkcolour'
+        }
+    }
+
+    maven {
+        name = 'Expandium'
+        url = 'https://repo.expandium.net/releases'
+        content {
+            includeGroup 'appeng'
+        }
+    }
+
+    maven {
+        name = 'FTB'
+        url = 'https://maven.ftb.dev/releases'
+        content {
+            includeGroup 'dev.ftb.mods'
+        }
+    }
+
+    maven {
+        name = 'Architectury'
+        url = 'https://maven.architectury.dev'
+        content {
+            includeGroup 'dev.architectury'
+        }
+    }
+
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/maven'
+        content {
+            includeGroup 'org.spongepowered'
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Dependencies
+// ---------------------------------------------------------------------------
+// FTB Ultimine 2001.1.8 declares `dev.ftb.mods:ftb-ez-crystals:20.1.1-SNAPSHOT`,
+// a version that was never published (only the 20.1.1 release exists). ForgeGradle
+// resolves that POM graph while deobfuscating, so the dangling snapshot is pinned
+// to the published release.
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'dev.ftb.mods'
+                && details.requested.name == 'ftb-ez-crystals'
+                && details.requested.version.endsWith('-SNAPSHOT')) {
+            details.useVersion '20.1.1'
+            details.because '20.1.1-SNAPSHOT was never published to the FTB maven'
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+
+    // Kotlin for Forge ships plain (non-deobfuscated) Kotlin bytecode.
+    implementation "thedarkcolour:kotlinforforge:${project.kotlinforforge_version}"
+
+    // Declared non-transitive to keep this project's own classpath minimal.
+    // Note: ForgeGradle still resolves each module's POM graph while
+    // deobfuscating, so transitive deps must exist on the repos anyway — see
+    // the ftb-ez-crystals pin above.
+    // AE2 15.5.9-uelm from Expandium. Its mod id stays `ae2` and its classes/methods are
+    // source-compatible with 15.4.12, which mods.toml declares as the minimum version.
+    implementation(fg.deobf("appeng:appliedenergistics2-forge:${project.ae2_version}")) {
+        transitive = false
+    }
+
+    // Optional integration: Ultimine (and the Architectury/FTB Library/FTB Ranks/EZ Crystals
+    // graph its POM pulls in) must not land on the runtime classpath of this mod.
+    // UltimineCompat is guarded by ModList.get().isLoaded("ftbultimine").
+    compileOnly(fg.deobf("dev.ftb.mods:ftb-ultimine-forge:${project.ultimine_version}")) {
+        transitive = false
+    }
+
+    // Ultimine's right-click handler API exposes Architectury's Event type. Ultimine is
+    // declared non-transitive above, so Architectury must be on the compile classpath
+    // explicitly. It is provided at runtime by Ultimine itself.
+    compileOnly("dev.architectury:architectury-forge:9.2.14") {
+        transitive = false
+    }
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // AE2 runtime library (GuideME). Not on the compile classpath on purpose.
+    runtimeOnly "org.appliedenergistics:guideme:${project.guideme_version}"
+}
+
+// ---------------------------------------------------------------------------
+// Resource processing
+// ---------------------------------------------------------------------------
+processResources {
+    def expandProps = [
+        minecraft_version        : project.minecraft_version,
+        minecraft_version_range  : project.minecraft_version_range,
+        forge_version            : project.forge_version,
+        forge_version_range      : project.forge_version_range,
+        loader_version_range     : project.loader_version_range,
+        mod_id                   : project.mod_id,
+        mod_name                 : project.mod_name,
+        mod_license              : project.mod_license,
+        mod_version              : project.mod_version,
+        mod_group_id             : project.mod_group_id,
+        mod_authors              : project.mod_authors,
+        mod_description          : project.mod_description,
+        ae2_version_range        : project.ae2_version_range,
+        kotlinforforge_version_range: project.kotlinforforge_version_range,
+        ultimine_version_range   : project.ultimine_version_range
+    ]
+
+    inputs.properties(expandProps)
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand expandProps
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Jar
+// ---------------------------------------------------------------------------
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'    : project.mod_name,
+            'Specification-Vendor'   : project.mod_authors,
+            'Specification-Version'  : '1',
+            'Implementation-Title'   : project.name,
+            'Implementation-Version' : project.version,
+            'Implementation-Vendor'  : project.mod_authors,
+            'MixinConfigs'           : "${project.mod_id}.mixins.json"
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+// ---------------------------------------------------------------------------
+// IDE / publishing
+// ---------------------------------------------------------------------------
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}

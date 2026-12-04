@@ -1,0 +1,10 @@
+{
+  "itemGroup.appliedcolorapplicators": "Applied Color Applicators",
+  "item.appliedcolorapplicators.infinity_dyes_cell": "Infinity Dyes Cell",
+  "item.appliedcolorapplicators.infinity_color_applicator": "Infinity Color Applicator",
+  "item.appliedcolorapplicators.creative_color_applicator": "Creative Color Applicator",
+
+  "appliedcolorapplicators.configuration.title": "Applied Color Applicator Configs",
+  "appliedcolorapplicators.configuration.battery": "Battery",
+  "appliedcolorapplicators.configuration.infinityColorApplicator": "Infinity Color Applicator"
+}
