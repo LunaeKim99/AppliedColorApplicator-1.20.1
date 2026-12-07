@@ -5,6 +5,24 @@ documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and release artifacts follow
 `<mod version>+<minecraft version>`.
 
+## [1.2.1+1.20.1] - 2026-12-07
+
+### Changed
+
+- Attribution and licence compliance for public distribution, following the permission
+  granted by the original author in
+  [BlueSheep2804/AppliedColorApplicator#1](https://github.com/BlueSheep2804/AppliedColorApplicator/issues/1):
+  - `README.md` links the CC BY-NC-SA 3.0 licence directly and lists the original author,
+    the original project and the corresponding-source repository.
+  - New `NOTICE.md` documents attribution and exactly which original assets were modified.
+  - `LICENSE.md` (LGPL-3.0) and `NOTICE.md` now ship inside the jar as
+    `META-INF/LICENSE-AppliedColorApplicators.md` and
+    `META-INF/NOTICE-AppliedColorApplicators.md`.
+  - `mods.toml` lists both authors, credits the original project in the description, and
+    points the display/issue URLs at this backport's repository.
+
+Gameplay unchanged; no Java/Kotlin source changes.
+
 ## [1.2.0+1.20.1] - 2026-12-04
 
 ### Added
@@ -56,5 +74,6 @@ documented here. The format is based on
 - Data generation output follows the 1.20.1 schema (`recipes/`, `advancements/`, and
   `forge:` conventional tags).
 
+[1.2.1+1.20.1]: https://github.com/LunaeKim99/AppliedColorApplicator-1.20.1/releases/tag/v1.2.1%2B1.20.1
 [1.2.0+1.20.1]: https://github.com/LunaeKim99/AppliedColorApplicator-1.20.1/releases/tag/v1.2.0%2B1.20.1
 [1.1.0+1.20.1]: https://github.com/LunaeKim99/AppliedColorApplicator-1.20.1/releases/tag/v1.1.0%2B1.20.1

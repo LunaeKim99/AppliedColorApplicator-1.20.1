@@ -219,6 +219,18 @@ processResources {
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand expandProps
     }
+
+    // Ship the licence and attribution notice inside the jar. LGPL-3.0 and the
+    // CC BY-NC-SA 3.0 asset licence both require the notices to accompany every
+    // distributed copy, not just the repository.
+    from('LICENSE.md') {
+        into 'META-INF'
+        rename 'LICENSE.md', 'LICENSE-AppliedColorApplicators.md'
+    }
+    from('NOTICE.md') {
+        into 'META-INF'
+        rename 'NOTICE.md', 'NOTICE-AppliedColorApplicators.md'
+    }
 }
 
 // ---------------------------------------------------------------------------
